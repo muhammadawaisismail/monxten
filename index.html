@@ -1770,7 +1770,7 @@ html.light .eqs h2,html.light .eqs h3{color:#2a0a1e}
 }
 a.mail{color:var(--cyan);font-weight:600;text-decoration:underline;text-underline-offset:3px;word-break:break-word}
 .fmail{margin:10px 0 0}.fmail a{color:var(--cyan)!important;font-weight:600}
-#tools .head{display:block!important}#tools .head h2{margin-bottom:0}#tools .head p{display:inline-block;margin:14px 0 0;max-width:62ch}
+.head{display:block!important}.head h2{margin-bottom:0}.head p{display:inline-block;margin:14px 0 0;max-width:62ch}
 #about .split{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 </style>
 <script>
@@ -1789,6 +1789,47 @@ a.mail{color:var(--cyan);font-weight:600;text-decoration:underline;text-underlin
  const sync=()=>{const l=h.classList.contains('light');b.setAttribute('aria-label',l?'Switch to dark mode':'Switch to light mode');b.setAttribute('aria-pressed',String(l))};sync();
  if(h.classList.contains('light')&&window.__mxRetheme)window.__mxRetheme();
  b.addEventListener('click',()=>{const l=!h.classList.contains('light');h.classList.toggle('light',l);try{localStorage.setItem('mx:theme',l?'light':'dark')}catch(_){}sync();window.__mxRetheme&&window.__mxRetheme()})}
+</script>
+<style>
+/* Try it: inputs get the wide left column, results the narrower right one */
+@media(min-width:861px){#try .calc{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+#try .fields{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+#try .res{grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+#try .res b{font-size:20px}
+
+/* email chooser */
+#mailpop{position:fixed;z-index:80;min-width:250px;max-width:calc(100vw - 24px);background:#fff;color:#111114;border:1px solid #ececf0;border-radius:14px;box-shadow:0 18px 50px #0000003d;padding:8px;font:500 14px Inter,sans-serif}
+#mailpop p{margin:4px 8px 8px;font-size:12.5px;color:#5b5b66}
+#mailpop p b{color:#111114}
+#mailpop a,#mailpop button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:none;color:#111114;font:inherit;text-decoration:none;cursor:pointer;text-align:left}
+#mailpop a:hover,#mailpop button:hover,#mailpop a:focus-visible,#mailpop button:focus-visible{background:#fdeef5;color:#c2185b}
+#mailpop svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script>
+{const ADDR='contact@monxten.me',SUBJ='MONXTEN enquiry';let pop=null,from=null;
+ const close=()=>{if(!pop)return;pop.remove();pop=null;if(from)from.focus({preventScroll:true});from=null};
+ const ic={g:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>',m:'<svg viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/></svg>',c:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>'};
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="mailto:"]');
+  if(pop&&!pop.contains(e.target)&&!a){close();return}
+  if(!a||a.closest('#mailpop'))return;
+  e.preventDefault();close();from=a;
+  pop=document.createElement('div');pop.id='mailpop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','How would you like to email us?');
+  pop.innerHTML=`<p>Email <b>${ADDR}</b> with:</p>
+   <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ADDR)}&su=${encodeURIComponent(SUBJ)}" target="_blank" rel="noopener">${ic.g}Gmail (opens in a new tab)</a>
+   <a href="mailto:${ADDR}?subject=${encodeURIComponent(SUBJ)}" data-app>${ic.m}Your email app</a>
+   <button type="button" data-copy>${ic.c}Copy the address</button>`;
+  document.body.append(pop);
+  const r=a.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+  let x=Math.min(Math.max(12,r.left),innerWidth-w-12),y=r.bottom+8;if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);
+  pop.style.left=x+'px';pop.style.top=y+'px';
+  pop.addEventListener('click',ev=>{const t=ev.target.closest('a,button');if(!t)return;
+   if(t.hasAttribute('data-copy')){ev.preventDefault();const done=ok=>{t.lastChild.textContent=ok?'Copied':'Copy blocked: '+ADDR;setTimeout(close,1100)};
+    (navigator.clipboard?navigator.clipboard.writeText(ADDR):Promise.reject()).then(()=>done(true),()=>done(false));return}
+   setTimeout(close,50)});
+  pop.querySelector('a').focus({preventScroll:true})});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ addEventListener('scroll',()=>{if(pop&&!pop.matches(':hover'))close()},{passive:true})}
 </script>
 </body>
 </html>
